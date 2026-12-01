@@ -1,6 +1,7 @@
 package com.example.scheduleapi.service;
 
 import com.example.scheduleapi.dto.Schedule;
+import com.example.scheduleapi.exception.ScheduleArgumentNotValidException;
 import com.example.scheduleapi.exception.ScheduleNotFoundException;
 import com.example.scheduleapi.repository.ScheduleRepository;
 import org.springframework.stereotype.Service;
@@ -20,6 +21,15 @@ public class ScheduleService {
     }
 
     public Schedule saveSchedule(Schedule schedule){
+        //contentが空の場合のException
+        if(schedule.getContent() == null || schedule.getContent().isEmpty()){
+            throw new ScheduleArgumentNotValidException("content is empty");
+        }
+
+        if(schedule.getDate() == null){
+            throw new ScheduleArgumentNotValidException("date is empty");
+        }
+
         scheduleRepository.insertSchedule(schedule);
         return schedule;
     }
