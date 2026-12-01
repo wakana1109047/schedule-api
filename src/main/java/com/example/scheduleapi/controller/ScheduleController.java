@@ -45,9 +45,25 @@ public class ScheduleController {
         return ResponseEntity.created(location).body(createdSchedule);
     }
 
-    @GetMapping("/id")
+    @GetMapping("/{id}")
     public ResponseEntity<Schedule> findById(@PathVariable long id){
         Schedule schedule = scheduleService.findById(id);
         return ResponseEntity.ok(schedule);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable long id){
+        scheduleService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Schedule> update(@PathVariable long id,
+                                           @RequestBody Schedule schedule){
+        scheduleService.update(schedule, id);
+
+        return ResponseEntity.ok(schedule);
+
+    }
+
 }

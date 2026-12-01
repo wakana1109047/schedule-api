@@ -1,10 +1,7 @@
 package com.example.scheduleapi.mapper;
 
 import com.example.scheduleapi.dto.Schedule;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Options;
-import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -20,4 +17,10 @@ public interface ScheduleMapper {
 
     @Select("SELECT id, content, description, date, start_time, end_time, created_at FROM schedules WHERE id = #{id}")
     Schedule findById(long id);
+
+    @Delete("DELETE FROM schedules WHERE id = #{id}")
+    int delete(long id);
+
+    @Update("UPDATE schedules SET content = #{content}, description = #{description}, date = #{date}, start_time = #{startTime}, end_time = #{endTime} WHERE id = #{id}")
+    int update(Schedule schedule);
 }
