@@ -3,6 +3,7 @@ package com.example.scheduleapi.exception.handler;
 import com.example.scheduleapi.exception.LoginArgumentNotValidException;
 import com.example.scheduleapi.exception.ScheduleArgumentNotValidException;
 import com.example.scheduleapi.exception.ScheduleNotFoundException;
+import com.example.scheduleapi.exception.UserRegistrationException;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.MalformedJwtException;
 import org.springframework.http.HttpStatus;
@@ -64,5 +65,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> handleMalformed(MalformedJwtException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("error", "MalformedToken", "message", "JWT token is malformed"));
+    }
+
+    @ExceptionHandler(UserRegistrationException.class)
+    public ResponseEntity<String> handleUserRegistrationException(UserRegistrationException e){
+        return ResponseEntity.badRequest().body(e.getMessage());
     }
 }
