@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>スケジュール管理</title>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 20px;
+        }
+
+        input, textarea {
+            display: block;
+            width: 300px;
+            margin-bottom: 10px;
+            padding: 5px;
+        }
+
+        button {
+            margin-right: 5px;
+            padding: 5px 10px;
+        }
+
+        .schedule-item {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📅 スケジュール管理</h1>
+
+<p id="login-user"></p>
+
+<button onclick="logout()">ログアウト</button>
+
+<hr>
+
+<h2>スケジュール登録</h2>
+
+<input type="text" id="content" placeholder="予定">
+
+<textarea id="description" placeholder="説明"></textarea>
+
+<label>日付</label>
+<input type="date" id="date">
+
+<label>開始時間</label>
+<input type="time" id="startTime">
+
+<label>終了時間</label>
+<input type="time" id="endTime">
+
+<button onclick="createSchedule()">登録</button>
+
+<hr>
+
+<h2>スケジュール一覧</h2>
+
+<button onclick="fetchSchedules()">更新</button>
+
+<div id="schedule-list"></div>
+
+<div id="error-message" class="error"></div>
+
+<script>
+
+    const token = localStorage.getItem("token");
+    const username = localStorage.getItem("username");
+
+    if (!token) {
+        location.href = "/";
+    }
+
+    document.getElementById("login-user").textContent =
+        "ログイン中: " + username;
+
+    function displayError(message) {
+        document.getElementById("error-message").textContent =
+            message || "";
+    }
+
+    async function fetchSchedules() {
+
+        try {
+
+            const response = await fetch("/api/schedules", {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const schedules = await response.json();
+
+            const list = document.getElementById("schedule-list");
+            list.innerHTML = "";
+
+            schedules.forEach(schedule => {
+
+                const div = document.createElement("div");
+
+                div.className = "schedule-item";
+
+                div.innerHTML = `
+                <strong>ID:</strong> ${schedule.id}<br>
+                <strong>予定:</strong> ${schedule.content}<br>
+                <strong>説明:</strong> ${schedule.description}<br>
+                <strong>日付:</strong> ${schedule.date}<br>
+                <strong>開始:</strong> ${schedule.startTime}<br>
+                <strong>終了:</strong> ${schedule.endTime}<br>
+                <button onclick="deleteSchedule(${schedule.id})">
+                    削除
+                </button>
+            `;
+
+                list.appendChild(div);
+            });
+
+        } catch (error) {
+            displayError(error.message);
+        }
+    }
+
+    async function createSchedule() {
+
+        const schedule = {
+            content: document.getElementById("content").value,
+            description: document.getElementById("description").value,
+            date: document.getElementById("date").value,
+            startTime: document.getElementById("startTime").value,
+            endTime: document.getElementById("endTime").value
+        };
+
+        try {
+
+            const response = await fetch("/api/schedules", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`
+                },
+                body: JSON.stringify(schedule)
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            alert("登録しました");
+
+            document.getElementById("content").value = "";
+            document.getElementById("description").value = "";
+            document.getElementById("date").value = "";
+            document.getElementById("startTime").value = "";
+            document.getElementById("endTime").value = "";
+
+            fetchSchedules();
+
+        } catch (error) {
+            displayError(error.message);
+        }
+    }
+
+    async function deleteSchedule(id) {
+
+        if (!confirm("削除しますか？")) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                `/api/schedules/${id}`,
+                {
+                    method: "DELETE",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            fetchSchedules();
+
+        } catch (error) {
+            displayError(error.message);
+        }
+    }
+
+    function logout() {
+
+        localStorage.removeItem("token");
+        localStorage.removeItem("username");
+
+        location.href = "/";
+    }
+
+    window.onload = fetchSchedules;
+
+</script>
+
+</body>
+</html>
